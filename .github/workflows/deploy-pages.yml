@@ -1,0 +1,61 @@
+name: Deploy Harbor to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Run syntax checks and smoke tests
+        run: node --check config.js && node --check lib.js && node --check app.js && node --test tests/smoke.test.mjs
+
+      - name: Build static site
+        env:
+          HARBOR_API_BASE_URL: ${{ vars.HARBOR_API_BASE_URL }}
+          HARBOR_SUPABASE_URL: ${{ vars.HARBOR_SUPABASE_URL }}
+          HARBOR_SUPABASE_PUBLISHABLE_KEY: ${{ vars.HARBOR_SUPABASE_PUBLISHABLE_KEY }}
+          HARBOR_TURNSTILE_SITE_KEY: ${{ vars.HARBOR_TURNSTILE_SITE_KEY }}
+        run: |
+          mkdir -p _site
+          cp index.html style.css app.js lib.js config.js _site/
+          node <<'NODE'
+          const fs = require("node:fs");
+          const config = {
+            API_BASE_URL: process.env.HARBOR_API_BASE_URL || "http://127.0.0.1:18130",
+            SUPABASE_URL: process.env.HARBOR_SUPABASE_URL || "",
+            SUPABASE_PUBLISHABLE_KEY: process.env.HARBOR_SUPABASE_PUBLISHABLE_KEY || "",
+            TURNSTILE_SITE_KEY: process.env.HARBOR_TURNSTILE_SITE_KEY || "",
+          };
+          const serialized = JSON.stringify(config, null, 2);
+          fs.writeFileSync("_site/config.js", `window.HARBOR_CONFIG = Object.freeze(${serialized});\n`);
+          NODE
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

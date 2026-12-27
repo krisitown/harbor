@@ -1,0 +1,6 @@
+window.HARBOR_CONFIG = Object.freeze({
+  API_BASE_URL: "http://127.0.0.1:18130",
+  SUPABASE_URL: "",
+  SUPABASE_PUBLISHABLE_KEY: "",
+  TURNSTILE_SITE_KEY: ""
+});

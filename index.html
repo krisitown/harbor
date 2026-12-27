@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Harbor portfolio review — a private, simple way to request a portfolio review.">
+    <title>Harbor — Portfolio Review</title>
+    <link rel="stylesheet" href="./style.css">
+    <script src="./config.js"></script>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <h1>Harbor — Portfolio Review</h1>
+        <button id="sign-out-button" class="button button-quiet" type="button" hidden>Sign Out</button>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <div id="setup-banner" class="notice setup-notice" role="status" hidden>
+        Local preview: Supabase is not configured yet. You can inspect the interface; add the public Supabase settings to enable sign-in.
+      </div>
+      <div id="status-notice" class="notice" role="status" aria-live="polite" hidden></div>
+      <noscript><div class="notice error-notice">JavaScript is required to use Harbor.</div></noscript>
+
+      <section id="view-signin" class="view card" aria-labelledby="signin-title">
+        <div class="card-heading">
+          <p class="eyebrow">Welcome</p>
+          <h2 id="signin-title">Sign in to Harbor</h2>
+          <p>Use your email address to request a secure email code.</p>
+        </div>
+        <form id="signin-form" novalidate>
+          <div class="field">
+            <label for="signin-email">Email address</label>
+            <input id="signin-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+          </div>
+          <div id="turnstile-signin" class="turnstile" aria-label="Cloudflare Turnstile sign-in challenge"></div>
+          <button id="send-code-button" class="button button-primary" type="button">Send email code</button>
+          <div class="field">
+            <label for="email-otp">6-digit email code</label>
+            <input id="email-otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000">
+          </div>
+          <button id="verify-code-button" class="button button-primary" type="button">Verify &amp; continue</button>
+        </form>
+      </section>
+
+      <section id="view-submit" class="view card" aria-labelledby="submit-title" hidden>
+        <div class="card-heading">
+          <p class="eyebrow">Portfolio review</p>
+          <h2 id="submit-title">Submit your portfolio</h2>
+          <p>Upload a statement or paste your holdings. Any clear format is welcome.</p>
+        </div>
+
+        <div id="resubmit-banner" class="notice error-notice" role="alert" hidden>
+          <strong>Please resubmit your portfolio.</strong>
+          <p id="resubmit-error"></p>
+          <p id="resubmit-attempts"></p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Portfolio input method">
+          <button id="upload-tab" class="tab" type="button" role="tab" aria-selected="true" aria-controls="upload-panel" data-mode="upload">Upload File</button>
+          <button id="paste-tab" class="tab" type="button" role="tab" aria-selected="false" aria-controls="paste-panel" data-mode="paste" tabindex="-1">Paste Holdings</button>
+        </div>
+
+        <div id="upload-panel" class="tab-panel" role="tabpanel" aria-labelledby="upload-tab">
+          <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Choose or drop a portfolio file">
+            <strong>Drag and drop a file here</strong>
+            <span>or choose a file from your device</span>
+            <input id="file-input" type="file" accept=".csv,.tsv,.xlsx,.pdf,.json,.txt,.png,.jpg,.jpeg,.webp,text/csv,text/tab-separated-values,application/pdf,application/json,text/plain,image/png,image/jpeg,image/webp,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+            <small>Maximum file size: 10 MiB</small>
+          </div>
+          <p id="file-selection" class="selection-copy" aria-live="polite"></p>
+        </div>
+
+        <div id="paste-panel" class="tab-panel" role="tabpanel" aria-labelledby="paste-tab" hidden>
+          <div class="field">
+            <label for="holdings-text">Holdings</label>
+            <textarea id="holdings-text" rows="10" maxlength="65536" placeholder="Any format is welcome: a broker table, CSV, ticker/quantity lines, options, or cash."></textarea>
+            <small>Maximum pasted size: 64 KiB</small>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="focus-question">Focus / Question <span class="optional">(optional)</span></label>
+          <textarea id="focus-question" rows="3" maxlength="500" placeholder="What would you like the review to focus on? Leave blank for a comprehensive review."></textarea>
+        </div>
+
+        <p class="privacy-note">Remove or crop out account numbers and personal names before uploading. Raw files are deleted automatically after parsing.</p>
+        <div id="turnstile-submit" class="turnstile" aria-label="Cloudflare Turnstile submission challenge"></div>
+        <button id="submit-portfolio-button" class="button button-primary" type="button">Submit portfolio for review</button>
+      </section>
+
+      <section id="view-status" class="view card" aria-labelledby="status-title" hidden>
+        <div class="card-heading status-heading">
+          <div>
+            <p class="eyebrow">Review progress</p>
+            <h2 id="status-title">Status &amp; Report</h2>
+          </div>
+          <button id="refresh-button" class="button button-quiet" type="button">Refresh</button>
+        </div>
+        <div class="status-row">
+          <span id="status-badge" class="status-pill">Unknown</span>
+          <span id="queue-position" class="queue-position" hidden></span>
+        </div>
+        <p id="status-copy" class="status-copy"></p>
+        <div id="request-error" class="notice error-notice" role="alert" hidden></div>
+
+        <div id="email-delivery" class="email-delivery" hidden>
+          Email delivery: <span id="email-status" class="status-pill"></span>
+        </div>
+
+        <div id="report-actions" class="report-actions" hidden>
+          <button id="copy-markdown-button" class="button button-quiet" type="button">Copy Markdown</button>
+          <button id="download-markdown-button" class="button button-quiet" type="button">Download .md</button>
+          <button id="print-report-button" class="button button-quiet" type="button">Print</button>
+        </div>
+        <article id="report-card" class="report-card" aria-label="Portfolio report" hidden>
+          <div id="report-content" class="markdown-body"></div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">Harbor keeps your review session in this browser tab only.</footer>
+  </body>
+</html>
