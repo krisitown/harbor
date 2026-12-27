@@ -136,6 +136,12 @@ textarea:focus-visible,
   margin: 1rem 0;
 }
 
+.signin-step-verify {
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+  margin-top: 1rem;
+}
+
 label {
   font-weight: 650;
 }
@@ -176,9 +182,11 @@ textarea::placeholder {
   padding: 0.55rem 1rem;
   border: 1px solid transparent;
   border-radius: 0.55rem;
+  flex-shrink: 0;
   font-weight: 650;
   line-height: 1.2;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .button:disabled {
@@ -281,6 +289,21 @@ textarea::placeholder {
   color: var(--muted);
 }
 
+.drop-zone input[type="file"]::file-selector-button {
+  margin-right: 0.75rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.drop-zone input[type="file"]::file-selector-button:hover {
+  border-color: var(--accent);
+}
+
 .selection-copy {
   min-height: 1.5em;
   margin: 0.65rem 0 0;
@@ -372,6 +395,19 @@ textarea::placeholder {
   overflow-wrap: anywhere;
 }
 
+.markdown-body blockquote {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: var(--surface-muted);
+  color: var(--muted);
+}
+
+.markdown-body blockquote p {
+  margin: 0;
+}
+
 .markdown-body h1,
 .markdown-body h2,
 .markdown-body h3,
@@ -406,6 +442,7 @@ textarea::placeholder {
   max-width: 100%;
   margin: 1rem 0;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border: 1px solid var(--border);
   border-radius: 0.55rem;
 }
@@ -420,11 +457,17 @@ textarea::placeholder {
 .markdown-body td {
   padding: 0.65rem 0.8rem;
   border-bottom: 1px solid var(--border);
-  white-space: nowrap;
 }
 
 .markdown-body th {
   background: var(--surface-muted);
+  white-space: nowrap;
+}
+
+.markdown-body td {
+  white-space: normal;
+  overflow-wrap: break-word;
+  vertical-align: top;
 }
 
 .markdown-body tr:last-child td {
@@ -454,7 +497,7 @@ textarea::placeholder {
   }
 
   .header-inner {
-    align-items: flex-start;
+    align-items: center;
   }
 
   .button {

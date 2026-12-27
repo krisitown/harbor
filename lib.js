@@ -35,6 +35,15 @@ export function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => HTML_ESCAPES[character]);
 }
 
+/** Extract a portfolio request without treating an explicit null as a fallback. */
+export function extractRequest(data) {
+  if (!data || typeof data !== "object") return null;
+  if (Object.prototype.hasOwnProperty.call(data, "request")) return data.request ?? null;
+  if (Object.prototype.hasOwnProperty.call(data, "data")) return data.data ?? null;
+  if (data.status || data.id || data.request_id) return data;
+  return null;
+}
+
 function inlineMarkdown(value) {
   const codeSpans = [];
   let result = value.replace(/`([^`\n]+)`/g, (_match, code) => {
@@ -81,6 +90,7 @@ function isTableStart(lines, index) {
 
 function isBlockStart(lines, index) {
   const line = lines[index];
+  if (/^\s*&gt;\s?/.test(line)) return true;
   if (/^\s*(?:`{3,}|~{3,})/.test(line)) return true;
   if (/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line)) return true;
   if (/^\s*#{1,6}\s+/.test(line)) return true;
@@ -148,6 +158,18 @@ export function renderMarkdown(markdown) {
       if (index < lines.length) index += 1;
       const trailingNewline = codeLines.length > 0 ? "\n" : "";
       output.push(`<pre><code>${codeLines.join("\n")}${trailingNewline}</code></pre>`);
+      continue;
+    }
+
+    if (/^\s*&gt;\s?(.*)$/.test(line)) {
+      const quoteLines = [];
+      while (index < lines.length) {
+        const quoteLine = lines[index].match(/^\s*&gt;\s?(.*)$/);
+        if (!quoteLine) break;
+        quoteLines.push(quoteLine[1]);
+        index += 1;
+      }
+      output.push(`<blockquote><p>${inlineMarkdown(quoteLines.join(" "))}</p></blockquote>`);
       continue;
     }
 

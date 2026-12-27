@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Harbor portfolio review — a private, simple way to request a portfolio review.">
     <title>Harbor — Portfolio Review</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox=%220%200%2032%2032%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%231769aa%22/%3E%3Cpath%20d=%22M8%2022V10h4v4h8v-4h4v12h-4v-5h-8v5z%22%20fill=%22%23ffffff%22/%3E%3C/svg%3E">
     <link rel="stylesheet" href="./style.css">
     <script src="./config.js"></script>
     <script type="module" src="./app.js"></script>
@@ -19,7 +20,7 @@
 
     <main class="page-shell">
       <div id="setup-banner" class="notice setup-notice" role="status" hidden>
-        Local preview: Supabase is not configured yet. You can inspect the interface; add the public Supabase settings to enable sign-in.
+        Preview mode: Supabase sign-in is not configured yet. You can inspect the interface; add public Supabase settings to enable sign-in.
       </div>
       <div id="status-notice" class="notice" role="status" aria-live="polite" hidden></div>
       <noscript><div class="notice error-notice">JavaScript is required to use Harbor.</div></noscript>
@@ -37,11 +38,13 @@
           </div>
           <div id="turnstile-signin" class="turnstile" aria-label="Cloudflare Turnstile sign-in challenge"></div>
           <button id="send-code-button" class="button button-primary" type="button">Send email code</button>
-          <div class="field">
-            <label for="email-otp">6-digit email code</label>
-            <input id="email-otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000">
+          <div class="signin-step signin-step-verify">
+            <div class="field">
+              <label for="email-otp">6-digit email code</label>
+              <input id="email-otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000">
+            </div>
+            <button id="verify-code-button" class="button button-primary" type="button">Verify &amp; continue</button>
           </div>
-          <button id="verify-code-button" class="button button-primary" type="button">Verify &amp; continue</button>
         </form>
       </section>
 

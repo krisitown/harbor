@@ -7,6 +7,7 @@ import {
   MAX_TEXT_SIZE,
   buildSubmissionFormData,
   escapeHtml,
+  extractRequest,
   formatStatusCopy,
   normalizeConfig,
   renderMarkdown,
@@ -15,6 +16,15 @@ import {
 
 test("escapeHtml escapes every HTML metacharacter", () => {
   assert.equal(escapeHtml(`&<>"'`), "&amp;&lt;&gt;&quot;&#39;");
+});
+
+test("extractRequest handles wrapped and explicit null responses", () => {
+  assert.equal(extractRequest({ email: "qa@example.test", request: null }), null);
+  const request = { id: "1", status: "Ready" };
+  assert.equal(extractRequest({ email: "qa@example.test", request }), request);
+  assert.equal(extractRequest({ data: null }), null);
+  const queued = { status: "Queued" };
+  assert.equal(extractRequest(queued), queued);
 });
 
 test("renderMarkdown neutralizes raw HTML and renders safe Markdown", () => {
@@ -56,6 +66,15 @@ const value = "<tag>";
   assert.doesNotMatch(html, /<img/i);
   assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
   assert.match(html, /&lt;img src=x onerror=&quot;alert\(1\)&quot;&gt;/);
+});
+
+test("renderMarkdown renders blockquotes without raw HTML", () => {
+  const html = renderMarkdown("> **Informational Notice:** <script>x</script>");
+  assert.equal(
+    html,
+    "<blockquote><p><strong>Informational Notice:</strong> &lt;script&gt;x&lt;/script&gt;</p></blockquote>",
+  );
+  assert.doesNotMatch(html, /<script>/i);
 });
 
 test("buildSubmissionFormData creates file and text multipart choices", () => {

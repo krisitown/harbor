@@ -1,6 +1,7 @@
 import {
   MAX_ATTEMPTS,
   buildSubmissionFormData,
+  extractRequest,
   formatStatusCopy,
   normalizeConfig,
   renderMarkdown,
@@ -251,10 +252,6 @@ if (isBrowser) {
     showNotice("Signed out.");
   }
 
-  function requestFromResponse(data) {
-    return data?.request ?? data?.data ?? data;
-  }
-
   function reportFromRequest(request) {
     const report = request?.report_markdown ?? request?.markdown ?? request?.report_md ?? request?.report ?? "";
     if (typeof report === "string") return report;
@@ -350,7 +347,16 @@ if (isBrowser) {
         throw new Error(errorMessage(data, "Could not load the portfolio request."));
       }
       const data = await responseData(response);
-      renderRequest(requestFromResponse(data));
+      const request = extractRequest(data);
+      if (!request) {
+        state.request = null;
+        stopPolling();
+        byId("resubmit-banner").hidden = true;
+        showView("submit");
+        if (!silent) showNotice("No portfolio request yet. Submit your holdings below.");
+        return;
+      }
+      renderRequest(request);
     } catch (error) {
       if (!silent) showNotice(error.message || "Could not load the portfolio request.", true);
     } finally {
@@ -416,7 +422,7 @@ if (isBrowser) {
       }
       const data = await responseData(response);
       if (!response.ok) throw new Error(errorMessage(data, "Could not submit the portfolio."));
-      const request = requestFromResponse(data);
+      const request = extractRequest(data);
       if (request && request.status) renderRequest(request);
       else await loadMyRequest();
       showNotice("Portfolio submitted for review.");
